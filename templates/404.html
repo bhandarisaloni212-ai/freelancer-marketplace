@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Not found — GuildBoard{% endblock %}
+{% block content %}
+<section class="section">
+    <div class="container">
+        <div class="empty-state">
+            <span class="icon">🗂️</span>
+            <h2>That page isn't on the board</h2>
+            <p>The listing may have been removed or the link is broken.</p>
+            <a href="{{ url_for('index') }}" class="btn btn-primary" style="margin-top:14px;">Back to home</a>
+        </div>
+    </div>
+</section>
+{% endblock %}

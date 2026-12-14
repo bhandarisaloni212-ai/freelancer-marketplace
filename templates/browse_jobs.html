@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Browse jobs — GuildBoard{% endblock %}
+{% block content %}
+<section class="section-tight">
+    <div class="container">
+        <div class="section-head">
+            <div>
+                <h2>The board</h2>
+                <p>Search and filter jobs pinned by clients.</p>
+            </div>
+        </div>
+
+        <div class="filter-bar">
+            <form method="GET" action="{{ url_for('browse_jobs') }}">
+                <input type="text" name="q" placeholder="Search jobs..." value="{{ q }}">
+                <select name="category">
+                    <option value="">All categories</option>
+                    {% for c in categories %}
+                    <option value="{{ c }}" {% if c == category %}selected{% endif %}>{{ c }}</option>
+                    {% endfor %}
+                </select>
+                <select name="status">
+                    <option value="open" {% if status=='open' %}selected{% endif %}>Open</option>
+                    <option value="in_progress" {% if status=='in_progress' %}selected{% endif %}>In progress</option>
+                    <option value="completed" {% if status=='completed' %}selected{% endif %}>Completed</option>
+                </select>
+                <button type="submit" class="btn btn-primary btn-sm">Filter</button>
+                <a href="{{ url_for('browse_jobs') }}" class="btn btn-outline btn-sm">Reset</a>
+            </form>
+        </div>
+
+        {% if jobs %}
+        <div class="job-grid">
+            {% for j in jobs %}
+            <a class="slip" href="{{ url_for('job_detail', job_id=j.id) }}">
+                <div class="slip-top">
+                    <span class="slip-cat">{{ j.category }}</span>
+                    <span class="stamp {{ j.status }}">{{ j.status.replace('_',' ') }}</span>
+                </div>
+                <h3>{{ j.title }}</h3>
+                <p class="desc">{{ j.description }}</p>
+                <div class="slip-foot">
+                    <span style="color:var(--text-mute);">by {{ j.client_name }}</span>
+                    {% if j.deadline %}<span style="color:var(--text-mute);">due {{ j.deadline }}</span>{% endif %}
+                </div>
+                <div class="slip-meta">
+                    <span class="slip-budget">₹{{ '%.0f'|format(j.budget) }}</span>
+                    <span>{{ j.proposal_count }} proposal{{ 's' if j.proposal_count != 1 else '' }}</span>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <span class="icon">🔍</span>
+            <p>No jobs match those filters yet. Try widening your search.</p>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

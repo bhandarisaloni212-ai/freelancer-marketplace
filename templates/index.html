@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% block title %}GuildBoard — Where work gets commissioned{% endblock %}
+{% block content %}
+
+<section class="hero">
+    <div class="container hero-grid">
+        <div class="fade-in">
+            <span class="eyebrow">Est. 2026 &middot; Now open</span>
+            <h1>Post the job.<br>Pick the pro.<br><em>Get it signed off.</em></h1>
+            <p class="hero-sub">GuildBoard is a small-town notice board for the internet — clients pin jobs,
+                freelancers send proposals, and every contract closes with a review on record.</p>
+            <div class="hero-actions">
+                {% if current_user %}
+                    <a href="{{ url_for('dashboard') }}" class="btn btn-primary">Go to dashboard</a>
+                    <a href="{{ url_for('browse_jobs') }}" class="btn btn-outline on-dark">Browse open jobs</a>
+                {% else %}
+                    <a href="{{ url_for('register') }}" class="btn btn-primary">Create free account</a>
+                    <a href="{{ url_for('browse_jobs') }}" class="btn btn-outline on-dark">Browse open jobs</a>
+                {% endif %}
+            </div>
+            <div class="hero-stats">
+                <div class="stat"><b class="mono">{{ stats.jobs }}</b><span>Jobs posted</span></div>
+                <div class="stat"><b class="mono">{{ stats.freelancers }}</b><span>Freelancers</span></div>
+                <div class="stat"><b class="mono">{{ stats.clients }}</b><span>Clients</span></div>
+                <div class="stat"><b class="mono">{{ stats.proposals }}</b><span>Proposals sent</span></div>
+            </div>
+        </div>
+        <div class="pin-stack fade-in">
+            {% for j in recent_jobs[:3] %}
+            <div class="pin-card pin-{{ loop.index }}">
+                <div class="pin-dot"></div>
+                <h4>{{ j.title }}</h4>
+                <p>{{ j.category }}</p>
+                <div class="pin-meta">
+                    <span class="mono">₹{{ '%.0f'|format(j.budget) }}</span>
+                    <span>{{ j.proposal_count }} proposal{{ 's' if j.proposal_count != 1 else '' }}</span>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="section-head">
+            <div>
+                <h2>Freshly pinned</h2>
+                <p>The latest jobs clients have posted to the board.</p>
+            </div>
+            <a href="{{ url_for('browse_jobs') }}" class="btn btn-outline">View all jobs</a>
+        </div>
+
+        {% if recent_jobs %}
+        <div class="job-grid">
+            {% for j in recent_jobs %}
+            <a class="slip" href="{{ url_for('job_detail', job_id=j.id) }}">
+                <div class="slip-top">
+                    <span class="slip-cat">{{ j.category }}</span>
+                    <span class="stamp {{ j.status }}">{{ j.status.replace('_',' ') }}</span>
+                </div>
+                <h3>{{ j.title }}</h3>
+                <p class="desc">{{ j.description }}</p>
+                <div class="slip-meta">
+                    <span class="slip-budget">₹{{ '%.0f'|format(j.budget) }}</span>
+                    <span>{{ j.proposal_count }} proposal{{ 's' if j.proposal_count != 1 else '' }}</span>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <span class="icon">📋</span>
+            <p>No jobs pinned yet. Be the first to post one.</p>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<section class="section section-alt">
+    <div class="container">
+        <div class="section-head">
+            <div>
+                <h2>Guild members ready to work</h2>
+                <p>A few of the freelancers who've set up shop on the board.</p>
+            </div>
+        </div>
+        <div class="job-grid">
+            {% for f in top_freelancers %}
+            <a href="{{ url_for('view_profile', user_id=f.id) }}" class="freelancer-card">
+                <div class="avatar">{{ f.name[0] }}</div>
+                <h4>{{ f.name }}</h4>
+                <div class="role-label">{{ f.skills.split(',')[0] if f.skills else 'Freelancer' }}</div>
+                <p style="font-size:0.85rem;color:var(--text-mute);">{{ f.bio[:70] }}{% if f.bio|length > 70 %}…{% endif %}</p>
+                {% if f.hourly_rate %}<p class="mono" style="font-size:0.85rem;">₹{{ '%.0f'|format(f.hourly_rate) }}/hr</p>{% endif %}
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="section-head">
+            <div>
+                <h2>How the ledger works</h2>
+                <p>Three steps from a blank page to a signed-off job.</p>
+            </div>
+        </div>
+        <div class="job-grid">
+            <div class="card">
+                <span class="stamp open" style="position:static;margin-bottom:14px;">01</span>
+                <h3>Pin a job</h3>
+                <p style="color:var(--text-mute);font-size:0.92rem;">Clients describe the work, set a budget and a deadline, then post it to the board for everyone to see.</p>
+            </div>
+            <div class="card">
+                <span class="stamp in_progress" style="position:static;margin-bottom:14px;">02</span>
+                <h3>Send a proposal</h3>
+                <p style="color:var(--text-mute);font-size:0.92rem;">Freelancers pitch their bid and a cover letter. The client compares proposals and accepts one.</p>
+            </div>
+            <div class="card">
+                <span class="stamp completed" style="position:static;margin-bottom:14px;">03</span>
+                <h3>Close the contract</h3>
+                <p style="color:var(--text-mute);font-size:0.92rem;">Once the work is done, the client marks it complete and both sides leave a review on record.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

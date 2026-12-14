@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Sign in — GuildBoard{% endblock %}
+{% block content %}
+<div class="container">
+<div class="auth-wrap">
+    <div class="auth-card fade-in">
+        <span class="eyebrow" style="color:var(--teal);border-color:rgba(47,107,94,0.4);">Sign in</span>
+        <h2>Welcome back</h2>
+        <p style="color:var(--text-mute);margin-bottom:24px;">Sign in to manage your jobs or proposals.</p>
+        <form method="POST" action="{{ url_for('login') }}">
+            <div class="form-group">
+                <label for="email">Email</label>
+                <input type="email" id="email" name="email" required autofocus>
+            </div>
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" required>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">Sign in</button>
+        </form>
+        <div class="auth-foot">New here? <a href="{{ url_for('register') }}">Create an account</a></div>
+        <div class="auth-foot" style="margin-top:10px;font-size:0.8rem;">
+            Demo logins: <b>priya.dev@example.com</b> / <b>aarav.client@example.com</b> — password <span class="mono">password123</span>
+        </div>
+    </div>
+</div>
+</div>
+{% endblock %}

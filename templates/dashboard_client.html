@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — GuildBoard{% endblock %}
+{% block content %}
+<section class="section-tight">
+    <div class="container">
+        <div class="section-head">
+            <div>
+                <h2>Your posted jobs</h2>
+                <p>Track proposals and manage jobs you've pinned to the board.</p>
+            </div>
+            <a href="{{ url_for('post_job') }}" class="btn btn-primary">+ Post a job</a>
+        </div>
+
+        {% if jobs %}
+        <div class="job-grid">
+            {% for j in jobs %}
+            <a class="slip" href="{{ url_for('job_detail', job_id=j.id) }}">
+                <div class="slip-top">
+                    <span class="slip-cat">{{ j.category }}</span>
+                    <span class="stamp {{ j.status }}">{{ j.status.replace('_',' ') }}</span>
+                </div>
+                <h3>{{ j.title }}</h3>
+                <p class="desc">{{ j.description }}</p>
+                <div class="slip-meta">
+                    <span class="slip-budget">₹{{ '%.0f'|format(j.budget) }}</span>
+                    <span>{{ j.proposal_count }} proposal{{ 's' if j.proposal_count != 1 else '' }}</span>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <span class="icon">🧾</span>
+            <p>You haven't posted any jobs yet.</p>
+            <a href="{{ url_for('post_job') }}" class="btn btn-primary" style="margin-top:14px;">Post your first job</a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

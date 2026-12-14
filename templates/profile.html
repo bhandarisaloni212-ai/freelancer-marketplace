@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}{{ profile_user.name }} — GuildBoard{% endblock %}
+{% block content %}
+<section class="section-tight">
+    <div class="container" style="max-width:760px;">
+        <div class="card fade-in">
+            <div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap;">
+                <div class="avatar" style="width:74px;height:74px;font-size:1.7rem;">{{ profile_user.name[0] }}</div>
+                <div style="flex:1;">
+                    <h2 style="margin-bottom:2px;">{{ profile_user.name }}</h2>
+                    <span class="badge role-{{ profile_user.role }}">{{ profile_user.role }}</span>
+                    {% if avg_rating %}
+                    <span class="stars" style="margin-left:8px;">{{ '★' * (avg_rating|round|int) }}{{ '☆' * (5 - (avg_rating|round|int)) }}</span>
+                    <span class="mono" style="font-size:0.85rem;color:var(--text-mute);">{{ '%.1f'|format(avg_rating) }}</span>
+                    {% endif %}
+                </div>
+                {% if current_user and current_user.id == profile_user.id %}
+                <a href="{{ url_for('edit_profile') }}" class="btn btn-outline btn-sm">Edit profile</a>
+                {% endif %}
+            </div>
+
+            {% if profile_user.bio %}<p style="margin-top:18px;">{{ profile_user.bio }}</p>{% endif %}
+
+            {% if profile_user.skills %}
+            <div style="margin-top:10px;">
+                {% for s in profile_user.skills.split(',') %}<span class="skill-chip">{{ s.strip() }}</span>{% endfor %}
+            </div>
+            {% endif %}
+
+            {% if profile_user.hourly_rate %}
+            <p class="mono" style="margin-top:14px;font-weight:600;">₹{{ '%.0f'|format(profile_user.hourly_rate) }}/hr</p>
+            {% endif %}
+        </div>
+
+        {% if completed_jobs %}
+        <div class="card" style="margin-top:20px;">
+            <h3>Completed work</h3>
+            {% for j in completed_jobs %}
+            <div class="list-row">
+                <a href="{{ url_for('job_detail', job_id=j.id) }}" style="font-weight:600;color:var(--ink);">{{ j.title }}</a>
+                <span class="mono">₹{{ '%.0f'|format(j.budget) }}</span>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <div class="card" style="margin-top:20px;">
+            <h3>Reviews ({{ reviews|length }})</h3>
+            {% if reviews %}
+                {% for r in reviews %}
+                <div class="list-row">
+                    <div>
+                        <strong>{{ r.reviewer_name }}</strong>
+                        <div class="stars">{{ '★' * r.rating }}{{ '☆' * (5 - r.rating) }}</div>
+                        {% if r.comment %}<p style="margin:4px 0 0;color:var(--text-mute);font-size:0.9rem;">{{ r.comment }}</p>{% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <p style="color:var(--text-mute);">No reviews yet.</p>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}

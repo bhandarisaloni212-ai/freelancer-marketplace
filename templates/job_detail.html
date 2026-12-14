@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+{% block title %}{{ job.title }} — GuildBoard{% endblock %}
+{% block content %}
+<section class="section-tight">
+    <div class="container" style="max-width:900px;">
+
+        <div class="card fade-in" style="margin-bottom:24px;">
+            <div class="slip-top" style="margin-bottom:10px;">
+                <span class="slip-cat">{{ job.category }}</span>
+                <span class="badge {{ job.status }}">{{ job.status.replace('_',' ') }}</span>
+            </div>
+            <h1 style="font-size:1.9rem;">{{ job.title }}</h1>
+            <p style="color:var(--text-mute);">
+                Posted by <a href="{{ url_for('view_profile', user_id=job.client_id) }}" style="color:var(--teal);font-weight:600;">{{ job.client_name }}</a>
+                {% if job.deadline %} &middot; due {{ job.deadline }}{% endif %}
+            </p>
+
+            <div style="display:flex;gap:28px;margin:18px 0;flex-wrap:wrap;">
+                <div>
+                    <div style="font-size:0.78rem;color:var(--text-mute);text-transform:uppercase;letter-spacing:0.04em;">Budget</div>
+                    <div class="mono" style="font-size:1.3rem;font-weight:700;color:var(--ink);">₹{{ '%.0f'|format(job.budget) }}</div>
+                </div>
+                <div>
+                    <div style="font-size:0.78rem;color:var(--text-mute);text-transform:uppercase;letter-spacing:0.04em;">Status</div>
+                    <div style="font-weight:600;">{{ job.status.replace('_',' ')|capitalize }}</div>
+                </div>
+            </div>
+
+            <p>{{ job.description }}</p>
+
+            {% if current_user and current_user.role == 'client' and current_user.id == job.client_id and job.status == 'in_progress' %}
+            <form method="POST" action="{{ url_for('complete_job', job_id=job.id) }}" style="margin-top:16px;">
+                <button type="submit" class="btn btn-teal">Mark job as completed</button>
+            </form>
+            {% endif %}
+        </div>
+
+        {# ---------------- Freelancer: submit proposal ---------------- #}
+        {% if current_user and current_user.role == 'freelancer' %}
+            {% if job.status != 'open' %}
+                <div class="card" style="margin-bottom:24px;"><p style="margin:0;color:var(--text-mute);">This job is no longer open for proposals.</p></div>
+            {% elif my_proposal %}
+                <div class="card" style="margin-bottom:24px;">
+                    <h3>Your proposal</h3>
+                    <p style="color:var(--text-mute);">Status: <span class="badge {{ my_proposal.status }}">{{ my_proposal.status }}</span></p>
+                    <p>{{ my_proposal.cover_letter }}</p>
+                    <p class="mono">Your bid: ₹{{ '%.0f'|format(my_proposal.bid_amount) }}</p>
+                </div>
+            {% else %}
+                <div class="card fade-in" style="margin-bottom:24px;">
+                    <h3>Send a proposal</h3>
+                    <form method="POST" action="{{ url_for('submit_proposal', job_id=job.id) }}">
+                        <div class="form-group">
+                            <label for="bid_amount">Your bid (₹)</label>
+                            <input type="number" id="bid_amount" name="bid_amount" min="1" step="1" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="cover_letter">Cover letter</label>
+                            <textarea id="cover_letter" name="cover_letter" rows="4" placeholder="Tell the client why you're the right fit..." required></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Send proposal</button>
+                    </form>
+                </div>
+            {% endif %}
+        {% elif not current_user %}
+            <div class="card" style="margin-bottom:24px;text-align:center;">
+                <p style="margin:0;">Want to bid on this job? <a href="{{ url_for('login') }}" style="color:var(--teal);font-weight:600;">Sign in</a> as a freelancer.</p>
+            </div>
+        {% endif %}
+
+        {# ---------------- Client: proposals list ---------------- #}
+        {% if current_user and current_user.role == 'client' and current_user.id == job.client_id %}
+        <div class="card fade-in" style="margin-bottom:24px;">
+            <h3>Proposals ({{ proposals|length }})</h3>
+            {% if proposals %}
+                {% for p in proposals %}
+                <div class="list-row">
+                    <div style="flex:1;min-width:220px;">
+                        <a href="{{ url_for('view_profile', user_id=p.freelancer_id) }}" style="font-weight:600;color:var(--ink);">{{ p.freelancer_name }}</a>
+                        <span class="badge {{ p.status }}" style="margin-left:8px;">{{ p.status }}</span>
+                        <p style="margin:6px 0 0;font-size:0.9rem;color:var(--text-mute);">{{ p.cover_letter }}</p>
+                        {% if p.skills %}<p style="margin:6px 0 0;">{% for s in p.skills.split(',') %}<span class="skill-chip">{{ s.strip() }}</span>{% endfor %}</p>{% endif %}
+                    </div>
+                    <div style="text-align:right;">
+                        <div class="mono" style="font-weight:700;">₹{{ '%.0f'|format(p.bid_amount) }}</div>
+                        {% if job.status == 'open' and p.status == 'pending' %}
+                        <form method="POST" action="{{ url_for('accept_proposal', proposal_id=p.id) }}">
+                            <button type="submit" class="btn btn-teal btn-sm" style="margin-top:6px;">Accept</button>
+                        </form>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <p style="color:var(--text-mute);">No proposals yet — check back soon.</p>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        {# ---------------- Review section ---------------- #}
+        {% if job.status == 'completed' %}
+        <div class="card fade-in" style="margin-bottom:24px;">
+            <h3>Reviews</h3>
+            {% if reviews %}
+                {% for r in reviews %}
+                <div class="list-row">
+                    <div>
+                        <strong>{{ r.reviewer_name }}</strong>
+                        <div class="stars">{{ '★' * r.rating }}{{ '☆' * (5 - r.rating) }}</div>
+                        <p style="margin:4px 0 0;color:var(--text-mute);font-size:0.9rem;">{{ r.comment }}</p>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <p style="color:var(--text-mute);">No reviews left yet.</p>
+            {% endif %}
+
+            {% if current_user %}
+            <form method="POST" action="{{ url_for('leave_review', job_id=job.id) }}" style="margin-top:16px;border-top:1px dashed var(--line);padding-top:16px;">
+                <div class="form-group">
+                    <label for="rating">Rating</label>
+                    <select id="rating" name="rating" required>
+                        <option value="5">★★★★★ — Excellent</option>
+                        <option value="4">★★★★☆ — Good</option>
+                        <option value="3">★★★☆☆ — Okay</option>
+                        <option value="2">★★☆☆☆ — Below expectations</option>
+                        <option value="1">★☆☆☆☆ — Poor</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="comment">Comment</label>
+                    <textarea id="comment" name="comment" rows="2"></textarea>
+                </div>
+                <button type="submit" class="btn btn-outline btn-sm">Submit review</button>
+            </form>
+            {% endif %}
+        </div>
+        {% endif %}
+
+    </div>
+</section>
+{% endblock %}

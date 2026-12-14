@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Join GuildBoard{% endblock %}
+{% block content %}
+<div class="container">
+<div class="auth-wrap">
+    <div class="auth-card fade-in">
+        <span class="eyebrow" style="color:var(--teal);border-color:rgba(47,107,94,0.4);">Sign up</span>
+        <h2>Set up your account</h2>
+        <p style="color:var(--text-mute);margin-bottom:24px;">Free, and takes less than a minute.</p>
+
+        <form method="POST" action="{{ url_for('register') }}">
+            <div class="form-group">
+                <label>I am joining as a...</label>
+                <div class="role-picker">
+                    <label class="role-option">
+                        <input type="radio" name="role" value="client" {% if form.get('role')=='client' %}checked{% endif %} required>
+                        <span class="icon">🧾</span>
+                        <strong>Client</strong>
+                        <small>I want to post jobs</small>
+                    </label>
+                    <label class="role-option">
+                        <input type="radio" name="role" value="freelancer" {% if form.get('role')=='freelancer' %}checked{% endif %}>
+                        <span class="icon">🛠️</span>
+                        <strong>Freelancer</strong>
+                        <small>I want to find work</small>
+                    </label>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="name">Full name</label>
+                <input type="text" id="name" name="name" value="{{ form.get('name','') }}" required>
+            </div>
+            <div class="form-group">
+                <label for="email">Email</label>
+                <input type="email" id="email" name="email" value="{{ form.get('email','') }}" required>
+            </div>
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" required minlength="6">
+                <div class="help-text">At least 6 characters.</div>
+            </div>
+            <div class="form-group">
+                <label for="bio">Short bio (optional)</label>
+                <textarea id="bio" name="bio" rows="2">{{ form.get('bio','') }}</textarea>
+            </div>
+            <div class="form-group">
+                <label for="skills">Skills, comma-separated (freelancers)</label>
+                <input type="text" id="skills" name="skills" placeholder="e.g. Python, Flask, SQL" value="{{ form.get('skills','') }}">
+            </div>
+            <div class="form-group">
+                <label for="hourly_rate">Hourly rate in ₹ (freelancers, optional)</label>
+                <input type="number" id="hourly_rate" name="hourly_rate" min="0" value="{{ form.get('hourly_rate','') }}">
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">Create account</button>
+        </form>
+        <div class="auth-foot">Already have an account? <a href="{{ url_for('login') }}">Sign in</a></div>
+    </div>
+</div>
+</div>
+{% endblock %}

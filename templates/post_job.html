@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Post a job — GuildBoard{% endblock %}
+{% block content %}
+<section class="section-tight">
+    <div class="container" style="max-width:680px;">
+        <span class="eyebrow" style="color:var(--rust);border-color:rgba(180,67,45,0.4);">New listing</span>
+        <h2>Pin a job to the board</h2>
+        <p style="color:var(--text-mute);margin-bottom:24px;">Describe what you need done — freelancers will send proposals.</p>
+
+        <div class="card fade-in">
+            <form method="POST" action="{{ url_for('post_job') }}">
+                <div class="form-group">
+                    <label for="title">Job title</label>
+                    <input type="text" id="title" name="title" placeholder="e.g. Build a responsive landing page" value="{{ form.get('title','') }}" required>
+                </div>
+                <div class="form-group">
+                    <label for="description">Description</label>
+                    <textarea id="description" name="description" rows="6" placeholder="What needs to be done? What's the scope, and what does success look like?" required>{{ form.get('description','') }}</textarea>
+                </div>
+                <div class="form-group">
+                    <label for="category">Category</label>
+                    <select id="category" name="category" required>
+                        {% for c in categories %}
+                        <option value="{{ c }}">{{ c }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="budget">Budget (₹)</label>
+                    <input type="number" id="budget" name="budget" min="0" step="1" required>
+                </div>
+                <div class="form-group">
+                    <label for="deadline">Deadline (optional)</label>
+                    <input type="date" id="deadline" name="deadline">
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">Post job</button>
+            </form>
+        </div>
+    </div>
+</section>
+{% endblock %}
